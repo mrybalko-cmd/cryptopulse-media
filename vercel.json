@@ -157,6 +157,10 @@
     {
       "path": "/api/cron/coin-quotes",
       "schedule": "25 */4 * * *"
+    },
+    {
+      "path": "/api/cron/banner-schedule",
+      "schedule": "*/10 * * * *"
     }
   ]
 }
