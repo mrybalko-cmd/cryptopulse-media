@@ -12,7 +12,7 @@ import PopularSidebar from '@/components/ui/PopularSidebar';
 import PopularList from '@/components/ui/PopularList';
 import SidebarBanner from '@/components/ui/SidebarBanner';
 import { fetchPopularContent, fetchActiveBanners } from '@/lib/sanity';
-import { fetchTopAssetPrices } from '@/lib/coins';
+import { fetchAssetPricesOrStored } from '@/lib/coinMarket';
 import { CRYPTO_CURRENCIES, FIAT_CURRENCIES, fetchConverterPrices } from '@/lib/currencies';
 import { SITE_BRAND, SITE_URL } from '@/lib/site';
 
@@ -79,7 +79,7 @@ export default async function CurrencyConverterPage({ params, searchParams }: Pr
   // Logos and weekly price lines are static enough to come from the server —
   // only the live quotes need the per-minute client fetch.
   const [snapshots, initialPrices, mobilePopular, mobileBanners] = await Promise.all([
-    fetchTopAssetPrices(CRYPTO_CURRENCIES.map(c => c.id)),
+    fetchAssetPricesOrStored(CRYPTO_CURRENCIES.map(c => c.id)),
     fetchConverterPrices(),
     fetchPopularContent(locale, 3),
     fetchActiveBanners(locale),

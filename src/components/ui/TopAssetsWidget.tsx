@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { TrendingUp, TrendingDown, Coins } from 'lucide-react';
-import { COINS, fetchTopAssetPrices } from '@/lib/coins';
+import { COINS } from '@/lib/coins';
+import { fetchAssetPricesOrStored } from '@/lib/coinMarket';
 
 // Compact live-price panel, also used on the homepage as a grid cell that's
 // meant to match a sibling row's height exactly (see page.tsx: it sits next
@@ -19,7 +20,7 @@ export default async function TopAssetsWidget({
   className?: string;
 }) {
   const coins = slugs.map(slug => COINS.find(c => c.slug === slug)).filter((c): c is NonNullable<typeof c> => !!c);
-  const prices = await fetchTopAssetPrices(coins.map(c => c.coingeckoId));
+  const prices = await fetchAssetPricesOrStored(coins.map(c => c.coingeckoId));
   const isRu = locale === 'ru';
 
   return (

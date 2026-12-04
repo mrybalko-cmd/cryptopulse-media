@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
         circulating: c.circulating_supply ?? null,
         maxSupply: c.max_supply ?? null,
         logo: c.image ?? '',
+        rank: typeof c.market_cap_rank === 'number' ? c.market_cap_rank : undefined,
       }));
 
     await saveCoinQuotes(quotes);

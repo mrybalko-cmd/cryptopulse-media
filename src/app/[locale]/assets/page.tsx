@@ -10,7 +10,8 @@ import { Calculator } from 'lucide-react';
 import { buildOg, buildTwitter, BASE } from '@/lib/metadata';
 import PopularSidebar from '@/components/ui/PopularSidebar';
 import AssetsExplorer, { type AssetRow } from '@/components/ui/AssetsExplorer';
-import { COINS, COIN_IDS, fetchTopAssetPrices } from '@/lib/coins';
+import { COINS, COIN_IDS } from '@/lib/coins';
+import { fetchAssetPricesOrStored } from '@/lib/coinMarket';
 import { coinMeta } from '@/lib/coinRegistry';
 import { getAssetCtas } from '@/lib/assetCta';
 import { fetchInlineBanners } from '@/lib/sanity';
@@ -112,7 +113,7 @@ export default async function AssetsPage({ params }: Props) {
   // кэше: цены обновляются раз в 15 минут, кнопки — раз в час или по сбросу
   // метки из админки.
   const [prices, ctas, banners] = await Promise.all([
-    fetchTopAssetPrices(COIN_IDS),
+    fetchAssetPricesOrStored(COIN_IDS),
     getAssetCtas(locale),
     fetchInlineBanners(locale, 'assets'),
   ]);

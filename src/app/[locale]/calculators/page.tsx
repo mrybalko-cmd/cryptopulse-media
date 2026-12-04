@@ -17,7 +17,8 @@ import { ConverterCard, WealthCard } from '@/components/ui/CalculatorToolCard';
 import { fetchFearGreedIndex } from '@/lib/feargreed';
 import { fetchAltcoinSeasonIndex } from '@/lib/altcoinSeason';
 import { fetchLatestPulse } from '@/lib/pulse';
-import { fetchTopAssetPrices, COINS, type CoinPriceSnapshot } from '@/lib/coins';
+import { COINS, type CoinPriceSnapshot } from '@/lib/coins';
+import { fetchAssetPricesOrStored } from '@/lib/coinMarket';
 import { fetchCalendarEvents } from '@/lib/sanity';
 import { TOP_BILLIONAIRES } from '@/lib/billionaires';
 import { WEALTH_DEFAULTS, formatInt } from '@/lib/wealth';
@@ -93,7 +94,7 @@ export default async function CalculatorsHubPage({ params }: Props) {
     fetchAltcoinSeasonIndex().catch(() => null),
     fetchLatestPulse().catch(() => null),
     fetchCalendarEvents().catch(() => []),
-    fetchTopAssetPrices(COINS.slice(0, ASSET_TILES).map((c) => c.coingeckoId))
+    fetchAssetPricesOrStored(COINS.slice(0, ASSET_TILES).map((c) => c.coingeckoId))
       .catch((): Record<string, CoinPriceSnapshot> => ({})),
   ]);
 

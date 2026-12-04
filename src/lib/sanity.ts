@@ -1340,6 +1340,8 @@ export interface StoredCoinQuote {
   circulating: number | null;
   maxSupply: number | null;
   logo: string;
+  /** Место по капитализации в мире. Необязательное: записи до 04.12.2026 его не несут. */
+  rank?: number;
 }
 
 export async function saveCoinQuotes(quotes: StoredCoinQuote[]): Promise<void> {

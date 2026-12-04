@@ -1,5 +1,41 @@
 import { COIN_REGISTRY, coinMeta } from './coinRegistry';
 import { fetchStoredCoinQuotes } from './sanity';
+import { fetchTopAssetPrices, type CoinPriceSnapshot } from './coins';
+
+/**
+ * Цены для витрин (/assets, /calculators, конвертер, виджет топ-монет) с
+ * запасом на случай отказа CoinGecko.
+ *
+ * Витрина собирается при каждом деплое вместе со всеми страницами, и
+ * бесплатный тариф CoinGecko в этот момент часто отвечает 429. Без запаса
+ * страница уезжала с прочерками вместо цен до следующего обновления — до
+ * 15 минут (так было 04.12.2026). Запас — те же котировки, что крон раз в
+ * 4 часа кладёт в Sanity и что уже держат страницы монет. Недельного
+ * графика и изменения за 7 дней в них нет, эти ячейки останутся пустыми.
+ * Функция живёт здесь, а не в coins.ts: coins.ts читают
+ * клиентские компоненты, а чтение Sanity должно остаться на сервере.
+ */
+export async function fetchAssetPricesOrStored(ids: string[]): Promise<Record<string, CoinPriceSnapshot>> {
+  const live = await fetchTopAssetPrices(ids);
+  const missing = new Set(ids.filter((id) => !live[id]));
+  if (missing.size === 0) return live;
+  const stored = await fetchStoredCoinQuotes();
+  if (!stored?.quotes?.length) return live;
+  const out = { ...live };
+  for (const q of stored.quotes) {
+    if (!missing.has(q.coinId)) continue;
+    out[q.coinId] = {
+      id: q.coinId,
+      current_price: q.price,
+      price_change_percentage_24h: q.change24h,
+      image: q.logo || undefined,
+      market_cap: q.marketCap || undefined,
+      total_volume: q.volume24h || undefined,
+      market_cap_rank: q.rank,
+    };
+  }
+  return out;
+}
 
 const UPSTREAM_TIMEOUT_MS = 10_000;
 /** Tighter than the quote request: a slow chart must never hold a build page
