@@ -13,6 +13,7 @@ import AssetsExplorer, { type AssetRow } from '@/components/ui/AssetsExplorer';
 import { COINS, COIN_IDS, fetchTopAssetPrices } from '@/lib/coins';
 import { coinMeta } from '@/lib/coinRegistry';
 import { getAssetCtas } from '@/lib/assetCta';
+import { fetchInlineBanners } from '@/lib/sanity';
 import { SITE_NAME } from '@/lib/site';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -110,9 +111,10 @@ export default async function AssetsPage({ params }: Props) {
   // Кнопки партнёров читаются одним запросом на всю витрину и живут в своём
   // кэше: цены обновляются раз в 15 минут, кнопки — раз в час или по сбросу
   // метки из админки.
-  const [prices, ctas] = await Promise.all([
+  const [prices, ctas, banners] = await Promise.all([
     fetchTopAssetPrices(COIN_IDS),
     getAssetCtas(locale),
+    fetchInlineBanners(locale, 'assets'),
   ]);
   const isRu = locale === 'ru';
   const loc = isRu ? 'ru' : 'en';
@@ -219,7 +221,7 @@ export default async function AssetsPage({ params }: Props) {
               : `Live prices, weekly momentum and market cap for ${assets.length} assets — each with a full guide covering its history, the events that shaped it and what it is actually used for.`}
           </p>
 
-          <AssetsExplorer assets={assets} locale={locale} />
+          <AssetsExplorer assets={assets} locale={locale} banners={banners} />
 
           {/* Every guide carries an investment calculator; the calculators hub
               is the natural next stop for a reader comparing assets. */}

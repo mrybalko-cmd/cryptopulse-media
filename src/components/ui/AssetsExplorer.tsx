@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, LayoutGrid, List, Search, TrendingDown, TrendingUp } from 'lucide-react';
@@ -8,6 +8,15 @@ import Sparkline from './Sparkline';
 import { SECTOR_META, SECTOR_ORDER, type AssetSector } from '@/lib/coins';
 import AssetCtaButton, { AssetCtaAdLabel } from './AssetCtaButton';
 import type { AssetCta } from '@/lib/assetCtaShared';
+import type { InlineBannerItem } from '@/lib/sanity';
+import InlineBanner from './InlineBanner';
+
+/**
+ * Контент-баннер после десятой монеты, как в рейтинге бирж. В короткой выдаче
+ * (поиск, фильтр по сектору) его нет: в конце списка он выглядел бы ещё одной
+ * строкой. Номера в колонке «В мире» он не сдвигает — это мировой рейтинг.
+ */
+const BANNER_AFTER_ROW = 10;
 
 /** Everything the listing needs, already localized and thinned server-side. */
 export interface AssetRow {
@@ -264,7 +273,7 @@ function AssetCard({ asset, locale }: { asset: AssetRow; locale: 'ru' | 'en' }) 
   );
 }
 
-function AssetTable({ assets, locale }: { assets: AssetRow[]; locale: 'ru' | 'en' }) {
+function AssetTable({ assets, locale, banners }: { assets: AssetRow[]; locale: 'ru' | 'en'; banners: InlineBannerItem[] }) {
   const isRu = locale === 'ru';
   const th = 'text-[10px] font-extrabold uppercase tracking-wider text-muted px-3 py-2.5 border-b border-border whitespace-nowrap';
   const td = 'px-3 py-2.5 border-b border-border/50 text-[12.5px] text-foreground whitespace-nowrap tabular-nums';
@@ -292,8 +301,9 @@ function AssetTable({ assets, locale }: { assets: AssetRow[]; locale: 'ru' | 'en
           </tr>
         </thead>
         <tbody>
-          {assets.map((asset) => (
-            <tr key={asset.slug} className="hover:bg-card-hover transition-colors">
+          {assets.map((asset, index) => (
+            <Fragment key={asset.slug}>
+            <tr className="hover:bg-card-hover transition-colors">
               <td className={`${td} text-left text-muted text-[11px]`}>{asset.rank ? `#${asset.rank}` : '—'}</td>
               <td className={`${td} text-left`}>
                 <Link href={`/${locale}/assets/${asset.slug}`} className="flex items-center gap-2.5 min-w-0">
@@ -336,6 +346,22 @@ function AssetTable({ assets, locale }: { assets: AssetRow[]; locale: 'ru' | 'en
                 </span>
               </td>
             </tr>
+            {index === BANNER_AFTER_ROW - 1 && assets.length > BANNER_AFTER_ROW && banners.length > 0 && (
+              <tr>
+                {/* Две ячейки: на телефоне колонка «7 дней» скрыта, видимых семь, а colSpan из CSS не поменять.
+                    Таблица на телефоне листается вбок, поэтому баннер прибит к левому краю и шириной с экран.
+                    Скрытая ячейка показа не засчитывает: IntersectionObserver её не видит. */}
+                <td colSpan={7} className="md:hidden py-3 border-b border-border/50">
+                  <div className="sticky left-0 w-full max-w-[calc(100vw-2rem)]">
+                    <InlineBanner banners={banners} locale={locale} className="my-0" />
+                  </div>
+                </td>
+                <td colSpan={8} className="hidden md:table-cell px-3 py-3 border-b border-border/50">
+                  <InlineBanner banners={banners} locale={locale} className="my-0" />
+                </td>
+              </tr>
+            )}
+            </Fragment>
           ))}
         </tbody>
       </table>
@@ -360,7 +386,7 @@ function RankNote({ locale }: { locale: 'ru' | 'en' }) {
   );
 }
 
-export default function AssetsExplorer({ assets, locale }: { assets: AssetRow[]; locale: string }) {
+export default function AssetsExplorer({ assets, locale, banners = [] }: { assets: AssetRow[]; locale: string; banners?: InlineBannerItem[] }) {
   const isRu = locale === 'ru';
   const loc = (isRu ? 'ru' : 'en') as 'ru' | 'en';
 
@@ -577,14 +603,19 @@ export default function AssetsExplorer({ assets, locale }: { assets: AssetRow[];
           </p>
         ) : view === 'table' ? (
           <>
-            <AssetTable assets={visible} locale={loc} />
+            <AssetTable assets={visible} locale={loc} banners={banners} />
             <RankNote locale={loc} />
           </>
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {visible.map((asset) => (
-                <AssetCard key={asset.slug} asset={asset} locale={loc} />
+              {visible.map((asset, index) => (
+                <Fragment key={asset.slug}>
+                  <AssetCard asset={asset} locale={loc} />
+                  {index === BANNER_AFTER_ROW - 1 && visible.length > BANNER_AFTER_ROW && banners.length > 0 && (
+                    <InlineBanner banners={banners} locale={loc} className="col-span-full my-1.5" />
+                  )}
+                </Fragment>
               ))}
             </div>
             <RankNote locale={loc} />

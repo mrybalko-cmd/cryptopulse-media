@@ -13,6 +13,8 @@ import { buildOg, buildTwitter, BASE, pageTitle, titleText, truncateDesc } from 
 import { ORGANIZATION_ID } from '@/lib/organizationSchema';
 import { SITE_EMAIL, SITE_NAME } from '@/lib/site';
 import PopularSidebar from '@/components/ui/PopularSidebar';
+import InlineBanner from '@/components/ui/InlineBanner';
+import { fetchInlineBanners } from '@/lib/sanity';
 import { ServiceMark } from '../AiParts';
 
 interface Props { params: Promise<{ locale: string; slug: string }> }
@@ -137,10 +139,13 @@ export default async function AiServicePage({ params }: Props) {
   const s = await serviceBySlug(slug);
   if (!s) notFound();
 
-  const [job, labels, jobs] = await Promise.all([
+  const [job, labels, jobs, banners] = await Promise.all([
     s.jobSlug ? jobBySlug(s.jobSlug) : Promise.resolve(null),
     facetLabels(),
     getAiJobs(),
+    // Оплаченная страница сервиса идёт без чужой рекламы — как материалы
+    // партнёрских авторов в новостях.
+    s.sponsored ? Promise.resolve([]) : fetchInlineBanners(locale, 'ai'),
   ]);
 
   const plan = paidFrom(s);
@@ -273,6 +278,8 @@ export default async function AiServicePage({ params }: Props) {
             </div>
             <Facts s={s} locale={locale} t={t} />
           </div>
+
+          <InlineBanner banners={banners} locale={locale} className="mt-7" />
 
           {feats.length > 0 && (
             <section className="mt-7">

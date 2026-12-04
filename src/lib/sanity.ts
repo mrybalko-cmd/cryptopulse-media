@@ -126,7 +126,9 @@ export interface InlineBannerItem {
 
 /** Баннеры внутри текста: своя пятёрка, отдельная от баннеров под «Популярным». */
 export const fetchInlineBanners = unstable_cache(
-  async (locale: string, kind: 'news' | 'article' | 'exchanges'): Promise<InlineBannerItem[]> => {
+  // 'exchanges', 'assets' и 'ai' — места вне материалов. В админке у баннера выбор
+  // только «новости / статьи / везде», поэтому сюда попадают баннеры «везде».
+  async (locale: string, kind: 'news' | 'article' | 'exchanges' | 'assets' | 'ai'): Promise<InlineBannerItem[]> => {
     if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) return [];
     try {
       return await client.fetch(
