@@ -3,12 +3,14 @@ import { createClient } from '@sanity/client';
 // declares can't drift apart.
 import { CONTACT_EMAIL } from '@/lib/organizationSchema';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { READ_TIMEOUT } from '@/lib/sanity';
 
 const BASE = SITE_URL;
 
 export const revalidate = 1800;
 
 const client = createClient({
+  ...READ_TIMEOUT,
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'placeholder',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2024-01-01',

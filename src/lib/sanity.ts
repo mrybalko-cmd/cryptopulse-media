@@ -5,7 +5,22 @@ import { EXCHANGE_PASSPORT_KEYS, type ExchangePassportText } from './exchangePas
 import { isVenueNews, linksToVenue, mentionRule } from './exchangeMentions';
 import { ctaHref } from '@/lib/assetCtaShared';
 
+/**
+ * Сколько ждать ответа Sanity на чтение.
+ *
+ * Без этого клиент ждёт до пяти минут (умолчание get-it). Когда Sanity изредка
+ * подвисает — в логах это ESOCKETTIMEDOUT 13.11, 18.11, 23.11 и 01.12.2026, —
+ * страница без кэша висела вместе с ним, Googlebot обрывал соединение, и
+ * Search Console записывала «сервер не ответил» (горбы на графике «Статус
+ * хоста» в те же дни). Восемь секунд с запасом покрывают обычный ответ CDN,
+ * а обрыв по таймауту клиент повторяет сам: ошибка сети без ответа сервера
+ * для GET-запроса считается повторяемой. Двух повторов достаточно, чтобы
+ * пережить подвисание и не растянуть худший случай за полминуты.
+ */
+export const READ_TIMEOUT = { timeout: 8_000, maxRetries: 2 } as const;
+
 export const client = createClient({
+  ...READ_TIMEOUT,
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'placeholder',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2024-01-01',
@@ -53,6 +68,7 @@ const FEED_CACHE_SECONDS = 60;
  * только редакторы — против трафика сайта это доли процента.
  */
 export const adminClient = createClient({
+  ...READ_TIMEOUT,
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2024-01-01',
