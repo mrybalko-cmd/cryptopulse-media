@@ -358,12 +358,16 @@ export const fetchArticleBySlug = (slug: string, locale: string) =>
           "coverImageAlt": coverImage.alt,
           "seoOgImageUrl": seo.ogImage.asset->url,
           "translation": translationRef->{language, "slug": slug.current},
-          "author": author->{name, firstNameRu, lastNameRu, firstNameEn, lastNameEn, "slug": slug.current, roleRu, roleEn, bioRu, bioEn, email, telegram, linkedin, facebook, twitter, instagram, website, "photo": photo.asset->url}
+          "author": author->{name, firstNameRu, lastNameRu, firstNameEn, lastNameEn, "slug": slug.current, entityKind, roleRu, roleEn, bioRu, bioEn, email, telegram, linkedin, facebook, twitter, instagram, website, "photo": photo.asset->url}
         }`,
         { slug, locale }
       );
-    } catch {
-      return null;
+    } catch (err) {
+      // Сбой Sanity не равен «нет такого материала»: null здесь лёг бы в
+      // unstable_cache, страница ответила бы notFound(), и закэшированный 404
+      // жил бы до часа. Ошибка не кэшируется, а ISR в этот момент продолжает
+      // отдавать прежнюю версию страницы.
+      throw err;
     }
   },
     ['fetchArticleBySlug', locale, slug],
@@ -491,12 +495,16 @@ export const fetchNewsBySlug = (slug: string, locale: string) =>
           "coverImageAlt": coverImage.alt,
           "seoOgImageUrl": seo.ogImage.asset->url,
           "translation": translationRef->{language, "slug": slug.current},
-          "author": author->{name, firstNameRu, lastNameRu, firstNameEn, lastNameEn, "slug": slug.current, roleRu, roleEn, bioRu, bioEn, email, telegram, linkedin, facebook, twitter, instagram, website, "photo": photo.asset->url}
+          "author": author->{name, firstNameRu, lastNameRu, firstNameEn, lastNameEn, "slug": slug.current, entityKind, roleRu, roleEn, bioRu, bioEn, email, telegram, linkedin, facebook, twitter, instagram, website, "photo": photo.asset->url}
         }`,
         { slug, locale }
       );
-    } catch {
-      return null;
+    } catch (err) {
+      // Сбой Sanity не равен «нет такого материала»: null здесь лёг бы в
+      // unstable_cache, страница ответила бы notFound(), и закэшированный 404
+      // жил бы до часа. Ошибка не кэшируется, а ISR в этот момент продолжает
+      // отдавать прежнюю версию страницы.
+      throw err;
     }
   },
     ['fetchNewsBySlug', locale, slug],
@@ -517,7 +525,7 @@ export async function fetchPreviousItem(type: 'article' | 'news', locale: string
         "noInlineBanner": ${NO_INLINE_BANNER},
         "coverImage": coverImage.asset->url,
         "coverImageAlt": coverImage.alt,
-        "author": author->{name, firstNameRu, lastNameRu, firstNameEn, lastNameEn, "slug": slug.current, roleRu, roleEn, bioRu, bioEn, email, telegram, linkedin, facebook, twitter, instagram, website, "photo": photo.asset->url}
+        "author": author->{name, firstNameRu, lastNameRu, firstNameEn, lastNameEn, "slug": slug.current, entityKind, roleRu, roleEn, bioRu, bioEn, email, telegram, linkedin, facebook, twitter, instagram, website, "photo": photo.asset->url}
       }`,
       { type, locale, before: beforePublishedAt }
     );
@@ -907,8 +915,12 @@ export const fetchAuthorBySlug = unstable_cache(
         }`,
         { slug }
       );
-    } catch {
-      return null;
+    } catch (err) {
+      // Сбой Sanity не равен «нет такого материала»: null здесь лёг бы в
+      // unstable_cache, страница ответила бы notFound(), и закэшированный 404
+      // жил бы до часа. Ошибка не кэшируется, а ISR в этот момент продолжает
+      // отдавать прежнюю версию страницы.
+      throw err;
     }
   },
   ['fetchAuthorBySlug'],
@@ -1542,8 +1554,12 @@ export const fetchBrokerBySlug = unstable_cache(
         `*[_type == "broker" && ${slugField}.current == $slug][0]{ ${BROKER_PROJECTION}, descriptionRu, descriptionEn, seo }`,
         { slug }
       );
-    } catch {
-      return null;
+    } catch (err) {
+      // Сбой Sanity не равен «нет такого материала»: null здесь лёг бы в
+      // unstable_cache, страница ответила бы notFound(), и закэшированный 404
+      // жил бы до часа. Ошибка не кэшируется, а ISR в этот момент продолжает
+      // отдавать прежнюю версию страницы.
+      throw err;
     }
   },
   ['fetchBrokerBySlug'],
@@ -1577,8 +1593,12 @@ export const fetchExchangeBySlug = unstable_cache(
         }`,
         { slug }
       );
-    } catch {
-      return null;
+    } catch (err) {
+      // Сбой Sanity не равен «нет такого материала»: null здесь лёг бы в
+      // unstable_cache, страница ответила бы notFound(), и закэшированный 404
+      // жил бы до часа. Ошибка не кэшируется, а ISR в этот момент продолжает
+      // отдавать прежнюю версию страницы.
+      throw err;
     }
   },
   ['fetchExchangeBySlug'],

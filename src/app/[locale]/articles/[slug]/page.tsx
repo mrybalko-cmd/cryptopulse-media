@@ -164,7 +164,7 @@ export default async function ArticlePage({ params }: Props) {
     inLanguage: locale,
     ...(wordCount > 0 && { wordCount }),
     author: article.author
-      ? { '@type': 'Person', name: authorName(article.author, locale), url: `${SITE_URL}/${locale}/authors/${article.author.slug}` }
+      ? { '@type': article.author.entityKind === 'organization' ? 'Organization' : 'Person', name: authorName(article.author, locale), url: `${SITE_URL}/${locale}/authors/${article.author.slug}` }
       : { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
     mainEntityOfPage: `${SITE_URL}/${locale}/articles/${slug}`,

@@ -25,7 +25,19 @@ const isoDate = (d: string | Date | undefined) => {
 };
 
 export async function GET() {
-  const entries = await buildSitemapEntries();
+  // Сбой Sanity при сборке карты отвечаем 503 без кэша: Google понимает его
+  // как «временно, зайди позже» и оставляет у себя прошлую карту. 500 он
+  // считает ошибкой сайта, а частично собранная карта (часть запросов вернула
+  // пустой список) выглядела бы как массовое удаление страниц.
+  let entries: Awaited<ReturnType<typeof buildSitemapEntries>>;
+  try {
+    entries = await buildSitemapEntries();
+  } catch {
+    return new Response('Sitemap temporarily unavailable', {
+      status: 503,
+      headers: { 'Retry-After': '600', 'Cache-Control': 'no-store' },
+    });
+  }
   const body = entries
     .map((e) => {
       const lastmod = isoDate(e.lastModified);

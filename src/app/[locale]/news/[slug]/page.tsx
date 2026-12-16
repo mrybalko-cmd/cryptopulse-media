@@ -163,7 +163,7 @@ export default async function NewsDetailPage({ params }: Props) {
     inLanguage: locale,
     ...(wordCount > 0 && { wordCount }),
     author: news.author
-      ? { '@type': 'Person', name: authorName(news.author, locale), url: `${SITE_URL}/${locale}/authors/${news.author.slug}` }
+      ? { '@type': news.author.entityKind === 'organization' ? 'Organization' : 'Person', name: authorName(news.author, locale), url: `${SITE_URL}/${locale}/authors/${news.author.slug}` }
       : { '@id': ORGANIZATION_ID },
     publisher: { '@id': ORGANIZATION_ID },
     mainEntityOfPage: `${SITE_URL}/${locale}/news/${slug}`,

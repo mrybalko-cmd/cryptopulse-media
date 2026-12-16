@@ -1,6 +1,7 @@
 import { getCryptoGlossary, getAiGlossary } from '@/lib/glossaryData';
 import { PULSE_WEIGHTS, PULSE_ZONES } from '@/lib/pulseMath';
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from '@/lib/site';
+import { stripInlineLinks } from '@/lib/inlineLinks';
 
 const BASE = SITE_URL;
 
@@ -21,7 +22,7 @@ export async function GET() {
   const GLOSSARY = await getCryptoGlossary();
   const AI_GLOSSARY = await getAiGlossary();
   const glossaryLines = GLOSSARY.map(
-    t => `- [${t.term.en}](${BASE}/en/glossary/${t.slug}): ${t.definition.en}`
+    t => `- [${t.term.en}](${BASE}/en/glossary/${t.slug}): ${stripInlineLinks(t.definition.en)}`
   ).join('\n');
 
   const componentLines = [
@@ -37,7 +38,7 @@ export async function GET() {
   ).join('\n');
 
   const aiGlossaryLines = AI_GLOSSARY.map(
-    t => `- [${t.term.en}](${BASE}/en/ai/glossary/${t.slug}): ${t.definition.en}`
+    t => `- [${t.term.en}](${BASE}/en/ai/glossary/${t.slug}): ${stripInlineLinks(t.definition.en)}`
   ).join('\n');
 
   const body = `# ${SITE_NAME}

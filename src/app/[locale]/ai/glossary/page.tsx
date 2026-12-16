@@ -4,6 +4,7 @@ import { buildOg, buildTwitter, BASE } from '@/lib/metadata';
 import GlossaryFilter from '@/components/ui/GlossaryFilter';
 import { getAiGlossary } from '@/lib/glossaryData';
 import { SITE_NAME } from '@/lib/site';
+import { stripInlineLinks } from '@/lib/inlineLinks';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -45,7 +46,7 @@ export default async function AiGlossaryPage({ params }: Props) {
       '@type': 'DefinedTerm',
       '@id': `${BASE}/${locale}/ai/glossary/${t.slug}`,
       name: t.term[loc],
-      description: t.definition[loc],
+      description: stripInlineLinks(t.definition[loc]),
       url: `${BASE}/${locale}/ai/glossary/${t.slug}`,
     })),
   };

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import type { GlossaryTerm } from '@/lib/glossary';
+import { stripInlineLinks } from '@/lib/inlineLinks';
 
 interface Props {
   terms: GlossaryTerm[];
@@ -31,7 +32,7 @@ export default function GlossaryFilter({ terms, locale, basePath = 'glossary' }:
   const matches = (t: GlossaryTerm) =>
     !q ||
     t.term[locale as 'ru' | 'en'].toLowerCase().includes(q) ||
-    t.definition[locale as 'ru' | 'en'].toLowerCase().includes(q);
+    stripInlineLinks(t.definition[locale as 'ru' | 'en']).toLowerCase().includes(q);
 
   return (
     <div>
@@ -87,7 +88,7 @@ export default function GlossaryFilter({ terms, locale, basePath = 'glossary' }:
                         <span className="text-muted text-xs group-open:rotate-180 transition-transform">▾</span>
                       </span>
                     </summary>
-                    <p className="text-muted text-sm leading-relaxed mt-2">{t.definition[locale as 'ru' | 'en']}</p>
+                    <p className="text-muted text-sm leading-relaxed mt-2">{stripInlineLinks(t.definition[locale as 'ru' | 'en'])}</p>
                   </details>
                 ))}
               </div>
