@@ -54,7 +54,7 @@ export default function CountryDetail({ country, locale }: { country: RegCountry
         <span>{checked}</span>
         {country.sourceUrl ? (
           <a href={country.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-            {country.regulatorName || (isRu ? 'источник' : 'source')}
+            {(isRu ? country.regulatorName : (country.regulatorNameEn || country.regulatorName)) || (isRu ? 'источник' : 'source')}
           </a>
         ) : (
           <span className="rounded-md px-2 py-0.5 font-bold text-[10.5px]" style={{ color: meta.color, background: `${meta.color}1f` }}>

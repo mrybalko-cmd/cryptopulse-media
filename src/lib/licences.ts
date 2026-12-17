@@ -150,6 +150,7 @@ export interface WidgetCountry {
   nameEn: string;
   status: 'legal' | 'restricted' | 'banned' | 'unclear';
   regulatorName?: string;
+  regulatorNameEn?: string;
   summaryRu?: string;
   summaryEn?: string;
   taxRu?: string;
@@ -165,7 +166,7 @@ export interface HomeRegulationData {
 
 const WIDGET_COUNTRY_PROJECTION = `
   "slug": slug.current, iso2, "nameRu": name.ru, "nameEn": name.en, status,
-  regulatorName, "summaryRu": summary.ru, "summaryEn": summary.en,
+  regulatorName, regulatorNameEn, "summaryRu": summary.ru, "summaryEn": summary.en,
   "taxRu": taxNote.ru, "taxEn": taxNote.en, checkedAt
 `;
 

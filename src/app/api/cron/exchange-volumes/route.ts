@@ -15,6 +15,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Could not refresh exchange volumes (source data unavailable)' }, { status: 502 });
   }
 
-  revalidateTag('exchanges', { expire: 0 });
+  // 'max', не expire: 0: объёмы не срочные, а жёсткий сброс заставлял первого
+  // посетителя каждой биржи ждать пересборку.
+  revalidateTag('exchanges', 'max');
   return NextResponse.json({ ok: true, ...result });
 }

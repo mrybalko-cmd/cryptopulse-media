@@ -37,7 +37,8 @@ function flag(iso2: string) {
 /** Короткая строка под названием страны: регулятор, иначе начало сводки. */
 function subtitle(c: WidgetCountry, isRu: boolean): string {
   const summary = (isRu ? c.summaryRu : c.summaryEn) || '';
-  if (c.regulatorName) return c.regulatorName;
+  const regulator = isRu ? c.regulatorName : (c.regulatorNameEn || c.regulatorName);
+  if (regulator) return regulator;
   return summary.split(/[.·]/)[0]?.trim().slice(0, 42) ?? '';
 }
 

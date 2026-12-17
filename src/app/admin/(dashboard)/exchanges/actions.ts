@@ -71,8 +71,10 @@ function parseRegulators(formData: FormData): BrokerRegulator[] {
     if (!value('name')) continue;
     rows.push({
       name: value('name'),
+      nameEn: value('nameEn'),
       entity: value('entity'),
       licence: value('licence'),
+      licenceEn: value('licenceEn'),
       noteRu: value('noteRu'),
       noteEn: value('noteEn'),
       url: value('url'),

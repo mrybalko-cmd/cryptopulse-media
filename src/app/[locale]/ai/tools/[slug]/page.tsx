@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!s) return {};
   const loc = (locale === 'ru' ? 'ru' : 'en') as Locale;
   const title = pick(s.seoTitle, loc) || `${s.name}: ${pick(s.tagline, loc)}`;
-  const description = truncateDesc(pick(s.seoDescription, loc) || pick(s.highlight, loc));
+  const description = truncateDesc(pick(s.seoDescription, loc) || pick(s.highlight, loc), 160);
   const url = `${BASE}/${locale}/ai/tools/${slug}`;
   return {
     title: pageTitle(title),

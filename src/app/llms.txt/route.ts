@@ -2,6 +2,9 @@ import { getCryptoGlossary, getAiGlossary } from '@/lib/glossaryData';
 import { PULSE_WEIGHTS, PULSE_ZONES } from '@/lib/pulseMath';
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from '@/lib/site';
 import { stripInlineLinks } from '@/lib/inlineLinks';
+import { getRegulationCountries } from '@/lib/regulation';
+import { getLicenceRegimes } from '@/lib/licences';
+import { COINS } from '@/lib/coins';
 
 const BASE = SITE_URL;
 
@@ -37,6 +40,19 @@ export async function GET() {
     z => `- ${z.min}-${z.max} ${z.en}: ${z.enDesc}`
   ).join('\n');
 
+  // Справочные разделы, которых раньше в файле не было (аудит 16.12): страны,
+  // лицензии, гиды по монетам. Они переживают новостную ленту, их и цитируют.
+  const countries = (await getRegulationCountries()).filter(c => c.hasPage);
+  const countryLines = countries
+    .map(c => `- [${c.name.en}](${BASE}/en/regulation/${c.slug}): ${stripInlineLinks(c.summary.en)} Checked ${c.checkedAt}.`)
+    .join('\n');
+  const regimeLines = (await getLicenceRegimes())
+    .map(r => `- [${r.name.en}](${BASE}/en/regulation/licences/${r.slug}): ${r.authority}${r.scope?.en ? `. ${r.scope.en}` : ''}`)
+    .join('\n');
+  const coinLines = COINS.filter(c => c.available)
+    .map(c => `- [${c.name}](${BASE}/en/assets/${c.slug})`)
+    .join('\n');
+
   const aiGlossaryLines = AI_GLOSSARY.map(
     t => `- [${t.term.en}](${BASE}/en/ai/glossary/${t.slug}): ${stripInlineLinks(t.definition.en)}`
   ).join('\n');
@@ -67,6 +83,15 @@ Contact: ${SITE_EMAIL}
 - [Calendar](${BASE}/en/calendar): scheduled events that move the market.
 - [Regulation](${BASE}/en/regulation): where crypto rules stand by jurisdiction.
 - [Market Pulse](${BASE}/en/pulse): our own index of how active the crypto market is, published daily. Described in full below.
+- [Fear & Greed](${BASE}/en/fear-greed): the Alternative.me sentiment index with its history, taken as published.
+- [Altcoin season](${BASE}/en/altcoin-season): our own index: the share of the top 100 coins beating Bitcoin over the last 30 days.
+- [Coin guides](${BASE}/en/assets): one reference page per coin, listed below.
+- [AI tools](${BASE}/en/ai/tools): AI services with prices checked by hand.
+
+Russian: every reference page above has its Russian version at the same path
+with /ru/ instead of /en/, for example ${BASE}/ru/regulation and
+${BASE}/ru/glossary. News and articles use their own Russian slugs; follow the
+hreflang link on each page.
 
 ## Using this material
 
@@ -107,6 +132,20 @@ ${zoneLines}
 
 Over the past year the index ranged 20 to 89 with a median of 44 — the year
 was quieter than normal, and we do not adjust the scale to hide that.
+
+## Regulation by country
+
+Each page states the regulator, the tax treatment and the date we last checked it.
+
+${countryLines}
+
+## Licence regimes
+
+${regimeLines}
+
+## Coin guides
+
+${coinLines}
 
 ## Glossary
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { buildOg, buildTwitter, BASE, titleText } from '@/lib/metadata';
+import { buildOg, buildTwitter, BASE, titleText, fitDesc } from '@/lib/metadata';
 import {
   fetchBannerById,
   fetchExchangeBySlug,
@@ -72,9 +72,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (isRu ? exchange.seo?.metaTitleRu : exchange.seo?.metaTitleEn)
       || (isRu ? `${exchange.name} — обзор и отзывы` : `${exchange.name} — overview and reviews`)
   );
-  const description = (isRu ? exchange.seo?.metaDescriptionRu : exchange.seo?.metaDescriptionEn)
-    || (isRu ? exchange.taglineRu : exchange.taglineEn)
-    || (isRu ? `${exchange.name}: обзор биржи, продукты, регулирование и отзывы читателей ${SITE_BRAND}.` : `${exchange.name}: exchange overview, products, regulation and reader reviews on ${SITE_BRAND}.`);
+  const description = fitDesc(
+    (isRu ? exchange.seo?.metaDescriptionRu : exchange.seo?.metaDescriptionEn)
+      || (isRu ? exchange.taglineRu : exchange.taglineEn) || '',
+    isRu
+      ? `Обзор ${exchange.name}: продукты, регулирование, оборот и отзывы читателей ${SITE_BRAND}.`
+      : `${exchange.name} overview: products, regulation, trading volume and reader reviews on ${SITE_BRAND}.`,
+  );
 
   return {
     title,

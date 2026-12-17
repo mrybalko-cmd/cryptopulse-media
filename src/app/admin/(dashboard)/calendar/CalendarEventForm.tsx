@@ -127,6 +127,24 @@ export default function CalendarEventForm({
         <ImageField name="icon" label="Свой значок (необязательно — иначе эмодзи категории)" currentUrl={event?.icon} size={72} hint="Квадрат 1:1, рекомендуется 128×128 px, PNG или SVG с прозрачным фоном." />
       </div>
 
+      <div className="grid grid-cols-3 gap-4 mb-2">
+        <div>
+          <label className={labelCls}>Площадка (необязательно)</label>
+          <input name="venueName" defaultValue={event?.venueName} placeholder="O2 Universum" className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls}>Город, EN</label>
+          <input name="venueCity" defaultValue={event?.venueCity} placeholder="Prague" className={inputCls} />
+        </div>
+        <div>
+          <label className={labelCls}>Страна, код из 2 букв</label>
+          <input name="venueCountry" defaultValue={event?.venueCountry} placeholder="CZ" maxLength={2} className={inputCls} />
+        </div>
+      </div>
+      <p className={`${hintCls} mb-6`}>
+        Только для офлайн-конференций. Без города и страны событие не размечается для поисковиков как Event.
+      </p>
+
       {event && (
         <div className="flex gap-4 mb-6 text-[12px] text-[var(--admin-text-muted)]">
           <span>❤ {event.likes} лайков</span>

@@ -627,6 +627,8 @@ export interface CalendarEvent {
   importance: 'low' | 'medium' | 'high';
   iconUrl: string | null;
   sourceUrl: string | null;
+  /** Место офлайн-события; без города и страны Event не размечается. */
+  venue?: { name?: string; city?: string; country?: string } | null;
   likes: number;
   dislikes: number;
 }
@@ -638,7 +640,7 @@ export const fetchCalendarEvents = unstable_cache(
       return await client.fetch(
         `*[_type == "calendarEvent"] | order(date asc) {
           _id, title, "slug": slug.current, description, date, time, endDate, outcome,
-          category, importance, "iconUrl": icon.asset->url, sourceUrl,
+          category, importance, "iconUrl": icon.asset->url, sourceUrl, venue,
           "likes": coalesce(likes, 0), "dislikes": coalesce(dislikes, 0)
         }`
       );
@@ -1527,7 +1529,7 @@ export const fetchExchanges = unstable_cache(
 
 const BROKER_PROJECTION = `
   ${EXCHANGE_LIST_PROJECTION},
-  regulators[]{ name, entity, licence, noteRu, noteEn, url, tier1 },
+  regulators[]{ name, nameEn, entity, licence, licenceEn, noteRu, noteEn, url, tier1 },
   offersCoins, offersCfd, minDeposit, lossPercent, demoUrl, verifiedAt,
   ${BROKER_LOCALIZED_KEYS.join(', ')}
 `;
@@ -1729,12 +1731,21 @@ export const fetchExchangeMentions = unstable_cache(
         .map(({ _type, title, slug, publishedAt, coverImage }) => ({
           _type, title, slug, publishedAt, coverImage, inTitle: rule.named(title),
         }));
-    } catch {
-      return [];
+    } catch (err) {
+      // Не [] : пустой ответ лёг бы в кэш на час, архив биржи отдал бы 404,
+      // а карта сайта молча потеряла бы его страницы. Ошибка не кэшируется,
+      // и ISR продолжает отдавать прежнюю версию.
+      throw err;
     }
   },
   ['fetchExchangeMentionsByName'],
-  { revalidate: ARCHIVE_CACHE_SECONDS, tags: ['exchanges', 'articles', 'news'] }
+  // Свой тег вместо 'news'/'articles': те сбрасываются с expire: 0 на каждой
+  // публикации, и после неё каждая страница биржи и брокера пересобиралась
+  // прямо на запросе посетителя (REVALIDATED, 1–2,6 с в аудите 16.12).
+  // 'exchange-mentions' сбрасывается мягко ('max'): старый блок отдаётся,
+  // новый собирается в фоне. Правки из админки, не дошедшие сюда, доезжают
+  // за ARCHIVE_CACHE_SECONDS.
+  { revalidate: ARCHIVE_CACHE_SECONDS, tags: ['exchanges', 'exchange-mentions'] }
 );
 
 export interface ExchangeVolumeTarget { _id: string; coingeckoId: string }

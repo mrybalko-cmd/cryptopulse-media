@@ -370,9 +370,11 @@ const BROKER_OWN_FIELDS = [
           type: 'object',
           name: 'brokerRegulator',
           fields: [
-            defineField({ name: 'name', title: 'Регулятор', type: 'string', validation: Rule => Rule.required() }),
+            defineField({ name: 'name', title: 'Регулятор, RU', type: 'string', validation: Rule => Rule.required() }),
+            defineField({ name: 'nameEn', title: 'Регулятор, EN', type: 'string', description: 'FCA, United Kingdom. Пусто — на английской странице выйдет русский вариант.' }),
             defineField({ name: 'entity', title: 'Компания группы', type: 'string' }),
-            defineField({ name: 'licence', title: 'Номер лицензии', type: 'string' }),
+            defineField({ name: 'licence', title: 'Номер лицензии, RU', type: 'string' }),
+            defineField({ name: 'licenceEn', title: 'Номер лицензии, EN', type: 'string' }),
             defineField({ name: 'noteRu', title: 'Пояснение, RU', type: 'string' }),
             defineField({ name: 'noteEn', title: 'Пояснение, EN', type: 'string' }),
             defineField({ name: 'url', title: 'Ссылка на реестр', type: 'url' }),

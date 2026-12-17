@@ -33,6 +33,12 @@ export default function RegulatorsRepeater({ existing }: { existing: BrokerRegul
                 ✕
               </button>
             </div>
+            <div className="grid grid-cols-[1fr_1.4fr_1fr_auto] gap-2 items-center">
+              <input name={`regulator_nameEn_${i}`} defaultValue={r?.nameEn ?? ''} placeholder="EN: FCA, United Kingdom" className={smallInputCls} />
+              <span className="text-[11px] text-[var(--admin-text-dim)]">Английский вариант для /en. Пусто — выйдет русский.</span>
+              <input name={`regulator_licenceEn_${i}`} defaultValue={r?.licenceEn ?? ''} placeholder="EN: Licence 109/10" className={smallInputCls} />
+              <span className="w-[26px]" />
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <input name={`regulator_noteRu_${i}`} defaultValue={r?.noteRu ?? ''} placeholder="Пояснение, RU" className={smallInputCls} />
               <input name={`regulator_noteEn_${i}`} defaultValue={r?.noteEn ?? ''} placeholder="Пояснение, EN" className={smallInputCls} />

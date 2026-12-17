@@ -44,6 +44,7 @@ function parseInput(formData: FormData): RegulationCountryInput {
     factNoteRu: s('factNoteRu'),
     factNoteEn: s('factNoteEn'),
     regulatorName: s('regulatorName'),
+    regulatorNameEn: s('regulatorNameEn'),
     sourceUrl: s('sourceUrl'),
     checkedAt: s('checkedAt'),
     hasPage: formData.get('hasPage') === 'on',

@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   /* 250, а не общие 200: определение термина — часто одно длинное
      предложение, и в двухсотсимвольное окно точка не попадает. Замер на 174
      определениях: при 200 обрывались 25, при 250 — одно. */
-  const description = truncateDesc(definition, 250);
+  const description = truncateDesc(definition, 160);
 
   return {
     title: { absolute: title },

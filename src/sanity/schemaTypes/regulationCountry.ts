@@ -139,8 +139,14 @@ export const regulationCountryType = defineType({
     }),
     defineField({
       name: 'regulatorName',
-      title: 'Регулятор',
+      title: 'Регулятор, RU',
       description: 'BaFin, SEC, ЦБ РФ — орган, который принимает правила.',
+      type: 'string',
+    }),
+    defineField({
+      name: 'regulatorNameEn',
+      title: 'Регулятор, EN',
+      description: 'Для английской версии: Bank of Russia, VARA (Dubai). Пусто — выйдет русский вариант.',
       type: 'string',
     }),
     defineField({

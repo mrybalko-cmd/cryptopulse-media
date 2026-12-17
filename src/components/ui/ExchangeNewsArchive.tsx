@@ -31,9 +31,10 @@ export async function exchangeNewsMetadata(exchange: ExchangeDetailRaw, locale: 
 
   const pageSuffix = page > 1 ? (isRu ? ` — страница ${page}` : ` — page ${page}`) : '';
   const title = `${isRu ? `Новости ${exchange.name}` : `${exchange.name} News`}${pageSuffix}`;
+  // Не короче 70 символов: прежняя фраза давала 52–60 на всех 92 страницах.
   const description = `${isRu
-    ? `Все статьи и новости ${SITE_BRAND}, упоминающие ${exchange.name}`
-    : `All ${SITE_BRAND} articles and news mentioning ${exchange.name}`}${pageSuffix}.`;
+    ? `Все статьи и новости ${SITE_BRAND} о бирже ${exchange.name}: листинги, регулирование, взломы и отчёты`
+    : `All ${SITE_BRAND} news and articles on ${exchange.name}: listings, regulation, incidents and reports`}${pageSuffix}.`;
   const url = `${BASE}${archivePath(locale, slug, page)}`;
 
   const languages: Record<string, string> = { [locale]: url };

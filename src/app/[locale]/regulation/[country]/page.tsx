@@ -13,7 +13,7 @@ import { STATUS_META } from '@/lib/regulationData';
 import { authorName } from '@/lib/authorName';
 import { parseHeadline, regimeForCountry } from '@/lib/licences';
 import { RegimeInset } from '../licences/LicenceParts';
-import { getRegulationCountries, REGION_LABELS, type RegCountry } from '@/lib/regulation';
+import { getRegulationCountries, regulatorLabel, REGION_LABELS, type RegCountry } from '@/lib/regulation';
 import {
   parseBody, parseFaq, parseFigures, parseList, parseSources, parseTimeline,
 } from '@/lib/regulationPage';
@@ -96,7 +96,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = isRu ? T.ru : T.en;
   const name = isRu ? c.name.ru : c.name.en;
   const title = pick(c, 'seoTitle', isRu) || t.title(name);
-  const description = truncateDesc(pick(c, 'seoDescription', isRu) || pick(c, 'intro', isRu) || (isRu ? c.summary.ru : c.summary.en));
+  const description = truncateDesc(pick(c, 'seoDescription', isRu) || pick(c, 'intro', isRu) || (isRu ? c.summary.ru : c.summary.en), 160);
 
   return {
     title: pageTitle(title),
@@ -297,9 +297,9 @@ export default async function CountryRegulationPage({ params }: Props) {
                   <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: meta.color, boxShadow: `0 0 8px ${meta.color}` }} />
                   {statusLabel}
                 </span>
-                {c.regulatorName && (
+                {regulatorLabel(c, isRu) && (
                   <span className="inline-flex items-center rounded-full px-3 py-[5px] text-[12px] font-semibold leading-[1.4] border border-[var(--glass-line)] bg-[var(--glass-hover)] text-muted shadow-[inset_0_1px_0_var(--glass-hi)]">
-                    {c.regulatorName}
+                    {regulatorLabel(c, isRu)}
                   </span>
                 )}
                 <span className="inline-flex items-center rounded-full px-3 py-[5px] text-[12px] font-semibold leading-[1.4] border border-[var(--glass-line)] bg-[var(--glass-hover)] text-muted shadow-[inset_0_1px_0_var(--glass-hi)]">

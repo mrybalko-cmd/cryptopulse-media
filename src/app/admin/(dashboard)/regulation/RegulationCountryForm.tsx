@@ -228,6 +228,9 @@ export default function RegulationCountryForm({
             <label className={labelCls}>Регулятор</label>
             <input name="regulatorName" defaultValue={country?.regulatorName} placeholder="BaFin, SEC, ЦБ РФ" className={inputCls} />
             <div className="h-4" />
+            <label className={labelCls}>Регулятор, EN (пусто — выйдет русский)</label>
+            <input name="regulatorNameEn" defaultValue={country?.regulatorNameEn} placeholder="BaFin, SEC, Bank of Russia" className={inputCls} />
+            <div className="h-4" />
             <label className={labelCls}>Ссылка на документ или страницу регулятора</label>
             <input name="sourceUrl" type="url" defaultValue={country?.sourceUrl} placeholder="https://" className={inputCls} />
             <p className={hintCls}>Читателю — чем проверить, поиску — чем подтвердить. Сейчас ссылок нет ни у одной страны.</p>

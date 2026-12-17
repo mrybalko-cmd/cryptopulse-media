@@ -2,7 +2,7 @@ export const revalidate = 300;
 
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { buildOg, buildTwitter, BASE } from '@/lib/metadata';
+import { buildOg, buildTwitter, BASE, fitDesc } from '@/lib/metadata';
 import type { Metadata } from 'next';
 import { fetchOwnNews, countOwnNews, totalNewsPages } from '@/lib/news';
 import NewsListingBody from '../../NewsListingBody';
@@ -25,10 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = Number(pageParam);
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'news' });
-  const title = t('title');
+  // Without the number every page in the series shares one <title>.
+  const title = `${t('title')} ${locale === 'ru' ? `— страница ${page}` : `— page ${page}`}`;
   // t('subtitle') is identical on every page in this series — append the
   // page number so the meta description isn't byte-identical across them.
-  const description = `${t('subtitle')} ${locale === 'ru' ? `— страница ${page}` : `— page ${page}`}`;
+  const description = `${fitDesc(t('subtitle'), locale === 'ru' ? 'Новости о криптовалютах, биткоине, регулировании и ИИ с источником у каждой.' : 'Crypto, Bitcoin, regulation and AI news from the Intokened newsroom, each with its source and date.', 140)} ${locale === 'ru' ? `Страница ${page}.` : `Page ${page}.`}`;
   return {
     title,
     description,

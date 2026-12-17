@@ -251,7 +251,7 @@ export default function RegulationSpread({
                 <div className="grid grid-cols-3 gap-1.5 mb-[9px]">
                   {[
                     [isRu ? 'Налог' : 'Tax', short(shown.taxNote ? (isRu ? shown.taxNote.ru : shown.taxNote.en) : '', 26) || '—'],
-                    [isRu ? 'Регулятор' : 'Regulator', short((shown.regulatorName || '—').split('/')[0].trim(), 18)],
+                    [isRu ? 'Регулятор' : 'Regulator', short(((isRu ? shown.regulatorName : (shown.regulatorNameEn || shown.regulatorName)) || '—').split('/')[0].trim(), 18)],
                     [isRu ? 'Проверено' : 'Checked', shown.checkedAt.split('-').reverse().join('.')],
                   ].map(([k, v]) => (
                     <div key={k} className="px-[9px] py-2 rounded-[9px] border border-[var(--glass-line)] bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] min-w-0">

@@ -74,6 +74,18 @@ export function buildTwitter(opts: {
  * Такой разбор отбрасывает и настоящий конец вида «…in the USA.», поэтому он
  * лишь предпочтение: не нашлось границы — режем по слову, как прежде.
  */
+/**
+ * Описание в коридоре 70–160 символов. Короткое (слоган биржи на 40 знаков)
+ * дополняется второй фразой, длинное режется по предложению. В аудите 16.12
+ * короче 70 было 139 страниц: биржи, брокеры, пагинация архивов.
+ */
+export function fitDesc(base: string, extra: string, max = 160): string {
+  const b = (base || '').trim().replace(/\s+/g, ' ');
+  if (b.length >= 70) return truncateDesc(b, max);
+  const joined = b ? `${/[.!?…]$/.test(b) ? b : `${b}.`} ${extra.trim()}` : extra.trim();
+  return truncateDesc(joined, max);
+}
+
 export function truncateDesc(text: string, max = 200): string {
   if (!text) return text;
   const t = text.trim().replace(/\s+/g, ' ');

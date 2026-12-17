@@ -5,7 +5,7 @@ export const revalidate = 3600;
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { buildOg, buildTwitter, BASE, truncateDesc } from '@/lib/metadata';
+import { buildOg, buildTwitter, BASE, fitDesc } from '@/lib/metadata';
 import { fetchAuthorBySlug, fetchAuthorFeed, fetchAuthorStats } from '@/lib/sanity';
 import AuthorPageBody from './AuthorPageBody';
 import { SITE_NAME } from '@/lib/site';
@@ -28,15 +28,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isRu = locale === 'ru';
   const role = (isRu ? author.roleRu : author.roleEn) || '';
   const display = authorName(author, locale);
-  const title = `${display}${role ? ` — ${role}` : ''}`;
+  // У редакции-организации должности нет, и заголовок выходил
+  // «Intokened.com | Intokened.com». Ей своё слово и без суффикса сайта.
+  const isOrg = author.entityKind === 'organization' && !role;
+  const title = isOrg
+    ? `${display} — ${isRu ? 'редакция и все материалы' : 'newsroom and all stories'}`
+    : `${display}${role ? ` — ${role}` : ''}`;
   const bio = isRu ? author.bioRu : author.bioEn;
   const description = bio
-    ? truncateDesc(bio)
+    ? fitDesc(bio, isOrg ? (isRu ? 'Все материалы редакции: новости, разборы и справочные страницы.' : 'Every story from the newsroom: news, analysis and reference pages.') : (isRu ? `Все материалы ${display} на ${SITE_NAME}: новости, разборы и справочные страницы.` : `All stories by ${display} on ${SITE_NAME}: news, analysis and reference pages.`))
     : isRu
     ? `Материалы автора ${display} на ${SITE_NAME}`
     : `Articles by ${display} on ${SITE_NAME}`;
   return {
-    title,
+    title: isOrg ? { absolute: title } : title,
     description,
     openGraph: buildOg({ url: `${BASE}/${locale}/authors/${slug}`, title, description, locale, image: author.photo }),
     twitter: buildTwitter({ url: `${BASE}/${locale}/authors/${slug}`, title, description, locale, image: author.photo }),

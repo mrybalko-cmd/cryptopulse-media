@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { buildOg, buildTwitter, BASE, titleText } from '@/lib/metadata';
+import { buildOg, buildTwitter, BASE, titleText, fitDesc } from '@/lib/metadata';
 import {
   fetchBrokerBySlug,
   fetchBrokerSlugsForSitemap,
@@ -11,7 +11,7 @@ import {
   fetchExchangeReviews,
   fetchExchangeReviewSummary,
 } from '@/lib/sanity';
-import { rankBrokers, tier1Count } from '@/lib/brokerFields';
+import { rankBrokers, tier1Count, regulatorName, regulatorShort, regulatorLicence } from '@/lib/brokerFields';
 import { activeTradeUrl, venueButtonColor } from '@/lib/exchangePlacements';
 import { formatTimestamp } from '@/lib/formatTimestamp';
 import CollapsibleRichText from '@/components/ui/CollapsibleRichText';
@@ -49,9 +49,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (isRu ? broker.seo?.metaTitleRu : broker.seo?.metaTitleEn)
       || (isRu ? `${broker.name}: лицензии, условия и криптовалюта` : `${broker.name}: licences, terms and crypto`)
   );
-  const description = (isRu ? broker.seo?.metaDescriptionRu : broker.seo?.metaDescriptionEn)
-    || (isRu ? broker.taglineRu : broker.taglineEn)
-    || (isRu ? `${broker.name}: лицензии, что вы получаете по криптовалюте и условия счёта.` : `${broker.name}: licences, what you get on crypto and account terms.`);
+  const description = fitDesc(
+    (isRu ? broker.seo?.metaDescriptionRu : broker.seo?.metaDescriptionEn)
+      || (isRu ? broker.taglineRu : broker.taglineEn) || '',
+    isRu
+      ? `${broker.name}: лицензии, что вы получаете по криптовалюте, плечо, депозит и условия счёта.`
+      : `${broker.name}: licences, what you get on crypto, leverage, deposit and account terms.`,
+  );
 
   return {
     title,
@@ -91,7 +95,7 @@ export default async function BrokerPage({ params }: Props) {
   const name = broker.name;
   const description = isRu ? broker.descriptionRu : broker.descriptionEn;
   const regulators = broker.regulators ?? [];
-  const regulatorNames = regulators.map(r => r.name.split(',')[0]);
+  const regulatorNames = regulators.map(r => regulatorShort(r, isRu));
   const openHref = activeTradeUrl(broker);
   const color = venueButtonColor(broker.buttonColor);
   const text = (ru?: string | null, en?: string | null) => (isRu ? ru : en) || null;
@@ -229,9 +233,9 @@ export default async function BrokerPage({ params }: Props) {
                   {regulators.map((r, i) => (
                     <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-[var(--glass-line)] bg-[image:var(--glass-fill)] px-3.5 py-2.5 text-[13px] text-muted">
                       <span className="min-w-0 flex-1 basis-[240px]">
-                        <b className="font-extrabold text-foreground">{r.name}</b>
+                        <b className="font-extrabold text-foreground">{regulatorName(r, isRu)}</b>
                         {r.entity ? ` · ${r.entity}` : ''}
-                        {r.licence ? ` · ${r.licence}` : ''}
+                        {regulatorLicence(r, isRu) ? ` · ${regulatorLicence(r, isRu)}` : ''}
                         {text(r.noteRu, r.noteEn) && <span className="block text-xs mt-0.5">{text(r.noteRu, r.noteEn)}</span>}
                       </span>
                       {r.url && (
@@ -270,7 +274,7 @@ export default async function BrokerPage({ params }: Props) {
                       <span className="min-w-0 flex-1">
                         <b className="block text-[13px] font-extrabold text-foreground truncate">{other.name}</b>
                         <span className="flex flex-wrap gap-1 mt-0.5">
-                          <ProductChips labels={(other.regulators ?? []).map(r => r.name.split(',')[0])} max={2} />
+                          <ProductChips labels={(other.regulators ?? []).map(r => regulatorShort(r, isRu))} max={2} />
                         </span>
                       </span>
                       <RowAction exchange={other} isRu={isRu} tradeLabel={isRu ? 'Открыть счёт' : 'Open account'} />

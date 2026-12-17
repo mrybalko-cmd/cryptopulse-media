@@ -127,19 +127,13 @@ export default async function CalendarPage({ params }: Props) {
         '@type': 'ItemList',
         name: isRu ? `Криптокалендарь ${SITE_NAME}` : `${SITE_NAME} Crypto Calendar`,
         numberOfItems: upcoming.length,
+        // Ссылки на страницы событий, без Event: разметку места и формата
+        // несёт сама страница события, и только у конференций (аудит 16.12).
         itemListElement: upcoming.map((e, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          item: {
-            '@type': 'Event',
-            name: e.title[loc],
-            description: e.description?.[loc] || e.title[loc],
-            startDate: e.date,
-            eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-            eventStatus: 'https://schema.org/EventScheduled',
-            location: { '@type': 'VirtualLocation', url: e.sourceUrl || pageUrl },
-            url: `${pageUrl}#${e.slug}`,
-          },
+          name: e.title[loc],
+          url: `${BASE}/${locale}/calendar/${e.slug}`,
         })),
       },
       {

@@ -22,6 +22,7 @@ export interface RegCountry extends CountryReg {
   /** A single memorable thing that happened here — what makes the entry worth reading. */
   factNote?: { ru: string; en: string };
   regulatorName?: string;
+  regulatorNameEn?: string;
   sourceUrl?: string;
   /** ISO date. `updatedYear` is derived from it for the existing UI. */
   checkedAt: string;
@@ -77,6 +78,7 @@ interface SanityRegDoc {
   taxNoteRu?: string; taxNoteEn?: string;
   factNoteRu?: string; factNoteEn?: string;
   regulatorName?: string;
+  regulatorNameEn?: string;
   sourceUrl?: string;
   checkedAt: string;
   publishedAt?: string;
@@ -113,7 +115,7 @@ const QUERY = `*[_type == "regulationCountry"]{
   "detailsRu": details.ru, "detailsEn": details.en,
   "taxNoteRu": taxNote.ru, "taxNoteEn": taxNote.en,
   "factNoteRu": factNote.ru, "factNoteEn": factNote.en,
-  regulatorName, sourceUrl, checkedAt, publishedAt, hasPage, page,
+  regulatorName, regulatorNameEn, sourceUrl, checkedAt, publishedAt, hasPage, page,
   "reviewedBy": reviewedBy->{
     name, "slug": slug.current, entityKind,
     firstNameRu, lastNameRu, firstNameEn, lastNameEn, roleRu, roleEn
@@ -139,6 +141,7 @@ function fromSanity(d: SanityRegDoc): RegCountry {
     publishedAt: d.publishedAt,
     region: d.region,
     regulatorName: d.regulatorName,
+    regulatorNameEn: d.regulatorNameEn,
     sourceUrl: d.sourceUrl,
     checkedAt: d.checkedAt,
     hasPage: Boolean(d.hasPage),
@@ -153,6 +156,12 @@ function fromFile(): RegCountry[] {
     region: FALLBACK_REGION[c.iso2] ?? 'eu',
     checkedAt: `${c.updatedYear}-01-01`,
   }));
+}
+
+/** Регулятор на языке страницы. До 17.12.2026 поле было одно, по-русски, и
+ *  /en/regulation/uae выводил «VARA (Дубай)» (аудит 16.12). */
+export function regulatorLabel(c: { regulatorName?: string; regulatorNameEn?: string }, isRu: boolean): string | undefined {
+  return (isRu ? c.regulatorName : (c.regulatorNameEn || c.regulatorName)) || undefined;
 }
 
 export const getRegulationCountries = unstable_cache(

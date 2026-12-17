@@ -22,6 +22,9 @@ function parseInput(formData: FormData): CalendarEventInput {
     category: String(formData.get('category') || 'other'),
     importance: (String(formData.get('importance') || 'medium') as CalendarEventInput['importance']),
     sourceUrl: String(formData.get('sourceUrl') || ''),
+    venueName: String(formData.get('venueName') || ''),
+    venueCity: String(formData.get('venueCity') || ''),
+    venueCountry: String(formData.get('venueCountry') || ''),
   };
 }
 

@@ -6,6 +6,7 @@ import type { BrokerRaw } from '@/lib/sanity';
 import { hasExtendedProfile, extendedFacts } from '@/lib/exchangePlacements';
 import { ExchangeLogo, ProductChips, RowAction } from './exchangePresentation';
 import { AccessChip, brokerHref } from './brokerPresentation';
+import { regulatorShort } from '@/lib/brokerFields';
 
 type BrokerFilter = 'all' | 'coins' | 'cfd';
 
@@ -70,7 +71,7 @@ export default function BrokerBoard({ brokers, locale }: { brokers: (BrokerRaw &
               const extended = hasExtendedProfile(broker);
               const perk = extended ? (isRu ? broker.extendedPerkRu : broker.extendedPerkEn) : null;
               const facts = extended ? extendedFacts(isRu ? broker.extendedFactsRu : broker.extendedFactsEn) : [];
-              const names = (broker.regulators ?? []).map(r => r.name.split(',')[0]);
+              const names = (broker.regulators ?? []).map(r => regulatorShort(r, isRu));
               const tagline = isRu ? broker.taglineRu : broker.taglineEn;
               return (
                 <tr

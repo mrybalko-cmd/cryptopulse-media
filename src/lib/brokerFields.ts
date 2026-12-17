@@ -24,13 +24,32 @@ export const BROKER_LOCALIZED_KEYS = BROKER_TEXT_FIELDS.flatMap(f => [`${f.key}R
 
 /** Одна строка «Лицензии». Вводится вручную целиком; список на выбор намеренно отсутствует. */
 export interface BrokerRegulator {
+  /** Как написано по-русски: «FCA, Великобритания». */
   name: string;
+  /** Английский вариант: «FCA, United Kingdom». Пусто — EN-страница берёт name. */
+  nameEn?: string | null;
   entity?: string | null;
   licence?: string | null;
+  licenceEn?: string | null;
   noteRu?: string | null;
   noteEn?: string | null;
   url?: string | null;
   tier1?: boolean | null;
+}
+
+/** Название регулятора на языке страницы. До 17.12.2026 поле было одно, русское,
+ *  и /en/brokers выводил «Швейцария» и «Лицензия 109/10» (аудит 16.12). */
+export function regulatorName(r: BrokerRegulator, isRu: boolean): string {
+  return isRu ? r.name : (r.nameEn || r.name);
+}
+
+/** Короткое имя для чипов: до первой запятой («FCA»). */
+export function regulatorShort(r: BrokerRegulator, isRu: boolean): string {
+  return regulatorName(r, isRu).split(',')[0];
+}
+
+export function regulatorLicence(r: BrokerRegulator, isRu: boolean): string | null {
+  return (isRu ? r.licence : (r.licenceEn || r.licence)) || null;
 }
 
 export interface BrokerRankable {

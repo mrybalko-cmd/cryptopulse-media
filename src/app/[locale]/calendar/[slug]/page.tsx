@@ -7,7 +7,6 @@ import { ArrowLeft, Clock, ExternalLink } from 'lucide-react';
 import { buildOg, buildTwitter, BASE, truncateDesc } from '@/lib/metadata';
 import { fetchCalendarEvents } from '@/lib/sanity';
 import { CATEGORY_COLOR, CATEGORY_LABELS, CATEGORY_LUCIDE, IMPORTANCE_BADGE, tint } from '@/lib/calendarMeta';
-import { ORGANIZATION_ID } from '@/lib/organizationSchema';
 import EventActions from '@/components/ui/EventActions';
 import PopularSidebar from '@/components/ui/PopularSidebar';
 import { SITE_NAME } from '@/lib/site';
@@ -110,10 +109,12 @@ export default async function CalendarEventPage({ params }: Props) {
   const prev = sorted[index - 1];
   const next = sorted[index + 1];
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
+  // Event только у конференции с известным местом. Отчёты, разлоки, листинги
+  // и решения регуляторов не мероприятия: раньше все они размечались как
+  // онлайн-событие, и офлайн-конференции тоже (аудит 16.12.2026).
+  const venue = event.venue;
+  const eventNode = event.category === 'conference' && venue?.city && venue?.country
+    ? {
         '@type': 'Event',
         name: event.title[loc],
         description: event.description?.[loc] || event.title[loc],
@@ -123,11 +124,22 @@ export default async function CalendarEventPage({ params }: Props) {
         // отмене и переносу. Прошедшее событие остаётся Event без обещания,
         // что оно впереди.
         ...(isPast ? {} : { eventStatus: 'https://schema.org/EventScheduled' }),
-        eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-        location: { '@type': 'VirtualLocation', url: event.sourceUrl || url },
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: {
+          '@type': 'Place',
+          name: venue.name || venue.city,
+          address: { '@type': 'PostalAddress', addressLocality: venue.city, addressCountry: venue.country },
+        },
         url,
-        organizer: { '@id': ORGANIZATION_ID },
-      },
+        // organizer не ставим: прежний @id издания приписывал нам чужую
+        // конференцию, а точного названия организатора в базе нет.
+      }
+    : null;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...(eventNode ? [eventNode] : []),
       {
         '@type': 'BreadcrumbList',
         itemListElement: [

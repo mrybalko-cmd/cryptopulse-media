@@ -42,6 +42,9 @@ export function organizationSchema(locale: string) {
     '@type': 'NewsMediaOrganization',
     '@id': ORGANIZATION_ID,
     name: SITE_NAME,
+    // Прежнее имя сайта до переезда 17.08.2026: по нему Google связывает
+    // старые упоминания и ссылки с тем же изданием.
+    alternateName: ['Intokened', 'CryptoPulse', 'CryptoPulse.media'],
     url: BASE,
     // Общее описание издания целиком, слово в слово. Тот же текст стоит в
     // llms.txt, в первом абзаце «О нас» и на странице компании в LinkedIn:

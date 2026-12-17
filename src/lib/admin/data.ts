@@ -577,6 +577,9 @@ export interface AdminCalendarEventDoc {
   importance: 'low' | 'medium' | 'high';
   icon: string | null;
   sourceUrl?: string;
+  venueName?: string;
+  venueCity?: string;
+  venueCountry?: string;
   likes: number;
   dislikes: number;
 }
@@ -586,6 +589,7 @@ const CALENDAR_EVENT_PROJECTION = `
   "descriptionRu": description.ru, "descriptionEn": description.en,
   date, time, endDate, "outcomeRu": outcome.ru, "outcomeEn": outcome.en,
   category, importance, "icon": icon.asset->url, sourceUrl,
+  "venueName": venue.name, "venueCity": venue.city, "venueCountry": venue.country,
   "likes": coalesce(likes, 0), "dislikes": coalesce(dislikes, 0)
 `;
 
@@ -611,6 +615,9 @@ export interface CalendarEventInput {
   category: string;
   importance: 'low' | 'medium' | 'high';
   sourceUrl?: string;
+  venueName?: string;
+  venueCity?: string;
+  venueCountry?: string;
 }
 
 function calendarEventSetFields(input: CalendarEventInput) {
@@ -625,6 +632,12 @@ function calendarEventSetFields(input: CalendarEventInput) {
     category: input.category,
     importance: input.importance,
     sourceUrl: input.sourceUrl || undefined,
+    venue: {
+      _type: 'object' as const,
+      name: input.venueName || undefined,
+      city: input.venueCity || undefined,
+      country: input.venueCountry ? input.venueCountry.trim().toUpperCase().slice(0, 2) : undefined,
+    },
   };
 }
 
@@ -1336,7 +1349,7 @@ export interface AdminExchangeDoc {
 
 const EXCHANGE_DOC_PROJECTION = `
   _id, "venueKind": select(_type == "broker" => "broker", "exchange"), name, "logo": logo.asset->url, logoBg, "slugRu": slugRu.current, "slugEn": slugEn.current,
-  regulators[]{ name, entity, licence, noteRu, noteEn, url, tier1 },
+  regulators[]{ name, nameEn, entity, licence, licenceEn, noteRu, noteEn, url, tier1 },
   offersCoins, offersCfd, minDeposit, lossPercent, demoUrl, verifiedAt,
   "brokerText": { ${BROKER_LOCALIZED_KEYS.join(', ')} },
   reservesUrl, "passportText": { ${EXCHANGE_PASSPORT_KEYS.join(', ')} },
@@ -1477,8 +1490,10 @@ function exchangeSetFields(input: ExchangeInput): Record<string, unknown> {
             _type: 'brokerRegulator',
             _key: `regulator-${i}-${Math.random().toString(36).slice(2, 8)}`,
             name: r.name,
+            nameEn: r.nameEn || undefined,
             entity: r.entity || undefined,
             licence: r.licence || undefined,
+            licenceEn: r.licenceEn || undefined,
             noteRu: r.noteRu || undefined,
             noteEn: r.noteEn || undefined,
             url: r.url || undefined,
@@ -2345,7 +2360,7 @@ const REGULATION_PROJECTION = `
   "detailsRu": details.ru, "detailsEn": details.en,
   "taxNoteRu": taxNote.ru, "taxNoteEn": taxNote.en,
   "factNoteRu": factNote.ru, "factNoteEn": factNote.en,
-  regulatorName, sourceUrl, checkedAt, hasPage, page
+  regulatorName, regulatorNameEn, sourceUrl, checkedAt, hasPage, page
 `;
 
 export interface AdminRegulationCountryDoc {
@@ -2366,6 +2381,7 @@ export interface AdminRegulationCountryDoc {
   factNoteRu?: string;
   factNoteEn?: string;
   regulatorName?: string;
+  regulatorNameEn?: string;
   sourceUrl?: string;
   checkedAt: string;
   hasPage?: boolean;
@@ -2401,6 +2417,7 @@ export interface RegulationCountryInput {
   factNoteRu?: string;
   factNoteEn?: string;
   regulatorName?: string;
+  regulatorNameEn?: string;
   sourceUrl?: string;
   checkedAt: string;
   hasPage: boolean;
@@ -2430,6 +2447,7 @@ function regulationSetFields(input: RegulationCountryInput) {
       en: input.factNoteEn || undefined,
     },
     regulatorName: input.regulatorName || undefined,
+    regulatorNameEn: input.regulatorNameEn || undefined,
     sourceUrl: input.sourceUrl || undefined,
     checkedAt: input.checkedAt,
     hasPage: input.hasPage,

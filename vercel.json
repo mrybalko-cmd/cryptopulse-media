@@ -5,10 +5,32 @@
       "has": [
         {
           "type": "host",
+          "value": "cryptopulse-media.vercel.app"
+        }
+      ],
+      "destination": "https://intokened.com/en",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "cryptopulse-media.vercel.app"
+        }
+      ],
+      "destination": "https://intokened.com/:path",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "cryptopulse.media"
         }
       ],
-      "destination": "https://intokened.com/",
+      "destination": "https://intokened.com/en",
       "permanent": true
     },
     {
@@ -19,7 +41,7 @@
           "value": "www.cryptopulse.media"
         }
       ],
-      "destination": "https://intokened.com/",
+      "destination": "https://intokened.com/en",
       "permanent": true
     },
     {

@@ -8,7 +8,7 @@ import { getCryptoGlossary, getAiGlossary } from '@/lib/glossaryData';
 import { COINS } from '@/lib/coins';
 import { TOPIC_SLUGS, NEWS_TOPIC_SLUGS } from '@/lib/topics';
 import { LISTING_PATHS, LIVE_DATA_PATHS, TOOL_PATHS, INFO_PATHS } from '@/lib/sitemapRoutes';
-import { PAGE_REVISIONS } from '@/lib/pageRevisions';
+import { PAGE_REVISIONS, ASSET_REVISIONS } from '@/lib/pageRevisions';
 import { SITE_URL } from '@/lib/site';
 import { getRegulationCountries } from '@/lib/regulation';
 import { getLicenceRegimes } from '@/lib/licences';
@@ -141,10 +141,16 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   }[];
   const latestContentDate = newest(allContent.map(contentDate)) ?? todayUtc;
 
-  const liveDataPaths = [
-    ...LIVE_DATA_PATHS,
-    ...COINS.filter(c => c.available).map(c => `/assets/${c.slug}`),
-  ];
+  const liveDataPaths = [...LIVE_DATA_PATHS];
+
+  // Монеты датируются правкой текста гида (ASSET_REVISIONS), как и их
+  // dateModified в JSON-LD. Раньше карта ставила «сегодня» и спорила с разметкой.
+  const assetPages = COINS.filter(c => c.available).flatMap(c => {
+    const d = toDate(ASSET_REVISIONS[c.slug]) ?? todayUtc;
+    return (['ru', 'en'] as const).map(loc => ({
+      url: `${BASE}/${loc}/assets/${c.slug}`, lastModified: d, changeFrequency: 'weekly' as const, priority: 0.7,
+    }));
+  });
 
   /**
    * Country pages appear here the moment an editor ticks "Своя страница" —
@@ -318,27 +324,27 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     ];
   });
 
-  // These list the exchange's press coverage, so they move with the newsroom
-  // rather than with the exchange document.
-  const exchangeNewsPages = exchanges.flatMap(e => [
-    { url: `${BASE}/ru/exchanges/${e.slugRu}/news`, lastModified: latestContentDate, changeFrequency: 'daily' as const, priority: 0.5 },
-    { url: `${BASE}/en/exchanges/${e.slugEn}/news`, lastModified: latestContentDate, changeFrequency: 'daily' as const, priority: 0.5 },
-  ]);
-
-  // Вторая страница архива и дальше. Число страниц у языков разное, поэтому
-  // считаем для каждого отдельно.
-  const exchangeNewsDeepPages = (await Promise.all(
+  // Архив упоминаний биржи. Дата — самый свежий материал именно про эту
+  // биржу: раньше все 88 адресов получали дату последней новости сайта и
+  // «обновлялись» с любой публикацией. Новый материал сдвигает все страницы
+  // архива, поэтому дата у них общая.
+  const exchangeNewsGroups = await Promise.all(
     exchanges.flatMap(e => (['ru', 'en'] as const).map(async loc => {
       const mentions = await fetchExchangeMentions(e.name, e.slugRu, e.slugEn, e.website, loc);
       const slug = loc === 'ru' ? e.slugRu : e.slugEn;
-      return Array.from({ length: exchangeNewsPageCount(mentions.length) - 1 }, (_, i) => ({
-        url: `${BASE}/${loc}/exchanges/${slug}/news/page/${i + 2}`,
-        lastModified: latestContentDate,
-        changeFrequency: 'weekly' as const,
-        priority: 0.4,
-      }));
+      const d = newest(mentions.map(m => toDate(m.publishedAt))) ?? toDate(e._updatedAt) ?? todayUtc;
+      return [
+        { url: `${BASE}/${loc}/exchanges/${slug}/news`, lastModified: d, changeFrequency: 'daily' as const, priority: 0.5 },
+        ...Array.from({ length: exchangeNewsPageCount(mentions.length) - 1 }, (_, i) => ({
+          url: `${BASE}/${loc}/exchanges/${slug}/news/page/${i + 2}`,
+          lastModified: d,
+          changeFrequency: 'weekly' as const,
+          priority: 0.4,
+        })),
+      ];
     })),
-  )).flat();
+  );
+  const exchangeNewsPages = exchangeNewsGroups.flat();
 
   // Новые маршруты в sitemap автоматически не попадают — только руками.
   // Каталог AI датируется проверкой цен, а не моментом сборки: прежний
@@ -360,7 +366,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     url: `${BASE}/${l}/ai/tools`, lastModified: aiNewest, changeFrequency: 'weekly' as const, priority: 0.8,
   }));
 
-  const all = [...staticPages, ...brokerHubPages, ...brokerPages, ...authorPagedPages, ...calendarEventPages, ...countryPages, ...licencePages, ...aiHubPages, ...aiServicePages, ...aiJobPages, ...articlePages, ...newsPages, ...glossaryTermPages, ...aiGlossaryTermPages, ...authorPages, ...topicPages, ...newsTopicPages, ...exchangePages, ...exchangeNewsPages, ...exchangeNewsDeepPages];
+  const all = [...staticPages, ...assetPages, ...brokerHubPages, ...brokerPages, ...authorPagedPages, ...calendarEventPages, ...countryPages, ...licencePages, ...aiHubPages, ...aiServicePages, ...aiJobPages, ...articlePages, ...newsPages, ...glossaryTermPages, ...aiGlossaryTermPages, ...authorPages, ...topicPages, ...newsTopicPages, ...exchangePages, ...exchangeNewsPages];
 
   // Один адрес — одна запись. Дубли бывали: два документа с одинаковым slug
   // (top-10-altkoinov-rost-48-chasov и его английская пара) давали по две

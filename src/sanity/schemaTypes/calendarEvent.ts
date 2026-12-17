@@ -105,6 +105,17 @@ export const calendarEventType = defineType({
       type: 'url',
     }),
     defineField({
+      name: 'venue',
+      title: 'Место проведения (для конференций)',
+      type: 'object',
+      description: 'Город и страна офлайн-события. Без них конференция не размечается как Event: поисковик не примет событие без места.',
+      fields: [
+        { name: 'name', title: 'Площадка (необязательно)', type: 'string' },
+        { name: 'city', title: 'Город (EN)', type: 'string' },
+        { name: 'country', title: 'Страна, код ISO из 2 букв (CZ, AE, US)', type: 'string', validation: (Rule) => Rule.length(2).uppercase() },
+      ],
+    }),
+    defineField({
       name: 'likes',
       title: 'Likes',
       type: 'number',

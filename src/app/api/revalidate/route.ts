@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
 
   if (type === 'article' && slug) {
     revalidateTag('articles', { expire: 0 });
+    revalidateTag('exchange-mentions', 'max');
     // Ping tells Google to re-fetch the sitemap, but that's pointless if our
     // own ISR cache still serves the pre-publish version for up to 5 min —
     // bust it here so the ping actually reflects the new item immediately.
@@ -119,6 +120,7 @@ export async function POST(request: NextRequest) {
     }
   } else if (type === 'news' && slug) {
     revalidateTag('news', { expire: 0 });
+    revalidateTag('exchange-mentions', 'max');
     revalidatePath('/sitemap.xml');
     revalidatePath('/news-sitemap.xml');
     if (locale) {

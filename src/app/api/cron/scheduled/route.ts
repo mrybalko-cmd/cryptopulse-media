@@ -59,6 +59,7 @@ export async function GET(request: NextRequest) {
     // Те же теги, что в /api/revalidate: без персонального тега страница
     // пересоберётся, но прочитает из кэша данных прежний пустой ответ.
     revalidateTag(isNews ? 'news' : 'articles', { expire: 0 });
+    revalidateTag('exchange-mentions', 'max');
     revalidateTag(`${isNews ? 'news' : 'article'}:${locale}:${item.slug}`, { expire: 0 });
     const path = `/${locale}/${isNews ? 'news' : 'articles'}/${item.slug}`;
     revalidatePath(path);
