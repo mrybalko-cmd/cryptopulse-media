@@ -8,6 +8,8 @@ import type { CoinMeta } from '@/lib/coinRegistry';
 import type { CoinMarket } from '@/lib/coinMarket';
 import type { InvestmentReference } from '@/lib/coinGuides';
 import { formatTimestamp } from '@/lib/formatTimestamp';
+import InlineBanner from './InlineBanner';
+import type { InlineBannerItem } from '@/lib/sanity';
 
 export interface CoinFaq { question: { ru: string; en: string }; answer: { ru: string; en: string } }
 export interface CoinQuote {
@@ -38,6 +40,7 @@ export default function CoinPageShell({
   meta,
   market,
   cta,
+  banners = [],
   tagline,
   facts,
   reference,
@@ -53,6 +56,7 @@ export default function CoinPageShell({
   market: CoinMarket | null;
   /** Кнопка партнёра. null — монета не продана или показ выключен. */
   cta?: AssetCta | null;
+  banners?: InlineBannerItem[];
   tagline: string;
   /** Static facts about the project — founding year, creator, supply model. */
   facts: CoinFact[];
@@ -144,7 +148,8 @@ export default function CoinPageShell({
               )}
               {/* Кнопка партнёра идёт под ценой и над справкой: читатель уже
                   посмотрел курс, и это момент, когда предложение уместно.
-                  Ниже по странице не повторяем — одно рекламное место. */}
+                  Ниже по странице кнопку не повторяем; баннер под шапкой —
+                  отдельное место, утверждено 22.12.2026. */}
               {cta && (
                 <div className="mt-3.5 w-full sm:min-w-[260px]">
                   <AssetCtaButton
@@ -182,6 +187,12 @@ export default function CoinPageShell({
         )}
 
       </section>
+
+      {/* Контент-баннер сразу под шапкой (утверждено 22.12.2026). Рядом с кнопкой
+          партнёра выше это второе рекламное место — так решил владелец.
+          Отступ свой: правило .glass-panel + .glass-panel между панелями
+          через баннер не срабатывает. Нет активных баннеров — блока нет. */}
+      <InlineBanner banners={banners} locale={locale} className="my-[18px]" />
 
       <CoinInvestmentCalculator
         locale={locale}

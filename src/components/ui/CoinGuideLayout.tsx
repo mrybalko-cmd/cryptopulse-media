@@ -4,6 +4,7 @@ import { coinMeta } from '@/lib/coinRegistry';
 import { fetchCoinMarket } from '@/lib/coinMarket';
 import { getAssetCta } from '@/lib/assetCta';
 import type { CoinGuideData } from '@/lib/coinGuides';
+import { fetchInlineBanners } from '@/lib/sanity';
 
 /**
  * Data-fetching wrapper around CoinPageShell.
@@ -45,9 +46,11 @@ export default async function CoinGuideLayout({
   // registry. History is loaded by the calculator after paint.
   // Кнопка партнёра читается из того же кэша, что и витрина: отдельного
   // запроса на монету не идёт.
-  const [market, cta] = await Promise.all([
+  // Баннеры — тот же кэш, что у витрины /assets: один запрос на все монеты.
+  const [market, cta, banners] = await Promise.all([
     fetchCoinMarket(slug),
     getAssetCta(slug, locale),
+    fetchInlineBanners(locale, 'assets'),
   ]);
 
   return (
@@ -57,6 +60,7 @@ export default async function CoinGuideLayout({
       meta={meta}
       market={market}
       cta={cta && cta.places.page ? cta : null}
+      banners={banners}
       tagline={tagline}
       facts={guide.stats}
       reference={guide.investmentReference}
