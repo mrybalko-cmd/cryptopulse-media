@@ -41,6 +41,19 @@ export function sanityImageTransform(
 }
 
 /**
+ * Картинка для мест, которые скачивают роботы, а не браузер: RSS-enclosure,
+ * JSON-LD. Голый `asset->url` — это исходник (обложка 4800×2520 PNG весит
+ * ~12,7 МБ), и каждый агрегатор лент тянул его целиком: к 24.12.2026 это
+ * съело 80% месячного трафика Sanity. Сжатая копия ~43 КБ. Чужие адреса
+ * (наш /opengraph-image, логотипы бирж) возвращаются как есть.
+ */
+export function crawlerImage(url: string | undefined | null, width = 1200, height?: number): string | undefined {
+  if (!url) return url ?? undefined;
+  if (!url.startsWith('https://cdn.sanity.io/images/')) return url;
+  return sanityImageTransform(url, { width, height, format: 'jpg', quality: 75 });
+}
+
+/**
  * Builds a 1x/2x `srcSet` for retina screens from a single source asset.
  * Requests double the width for the 2x entry — no separate upload needed,
  * as long as the source was uploaded at (at least) 2x the base `width`.

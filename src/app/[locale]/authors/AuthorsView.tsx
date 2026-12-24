@@ -6,6 +6,7 @@ import { SITE_NAME } from '@/lib/site';
 import { authorName } from '@/lib/authorName';
 import PopularSidebar from '@/components/ui/PopularSidebar';
 import AuthorsBoard from './AuthorsBoard';
+import { crawlerImage } from '@/lib/sanityImage';
 
 /**
  * Витрина участников — общий вид для первой страницы и для /page/N.
@@ -96,7 +97,7 @@ export default async function AuthorsView({ locale, page }: { locale: string; pa
           '@type': a.entityKind === 'organization' ? 'Organization' : 'Person',
           name: authorName(a, locale),
           url: `${BASE}${basePath}/${a.slug}`,
-          ...(a.photo ? { image: a.photo } : {}),
+          ...(a.photo ? { image: crawlerImage(a.photo, 400) } : {}),
           ...(a.entityKind === 'person' && (isRu ? a.roleRu : a.roleEn)
             ? { jobTitle: isRu ? a.roleRu : a.roleEn }
             : {}),

@@ -1,6 +1,7 @@
 import { BASE } from '@/lib/metadata';
 import { SITE_NAME } from '@/lib/site';
 import { authorName } from '@/lib/authorName';
+import { crawlerImage } from '@/lib/sanityImage';
 
 type A = {
   name: string;
@@ -41,7 +42,7 @@ export function authorJsonLd(author: A, locale: string, slug: string, isRu: bool
     '@type': isOrg ? 'Organization' : 'Person',
     name: authorName(author, locale),
     url,
-    ...(author.photo ? (isOrg ? { logo: author.photo, image: author.photo } : { image: author.photo }) : {}),
+    ...(author.photo ? (isOrg ? { logo: crawlerImage(author.photo, 400), image: crawlerImage(author.photo, 400) } : { image: crawlerImage(author.photo, 400) }) : {}),
     ...(bio ? { description: bio } : {}),
     ...(!isOrg && role ? { jobTitle: role } : {}),
     ...(!isOrg && !author.sponsored

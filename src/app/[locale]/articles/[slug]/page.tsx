@@ -33,7 +33,7 @@ import CommentSection from '@/components/ui/CommentSection';
 import EmailSubscribeForm from '@/components/ui/EmailSubscribeForm';
 import AuthorCard from '@/components/ui/AuthorCard';
 import ArticleFooterMeta from '@/components/ui/ArticleFooterMeta';
-import { sanityImageTransform, sanityImageSrcSet, sanityImageDimensions } from '@/lib/sanityImage';
+import { sanityImageTransform, sanityImageSrcSet, sanityImageDimensions, crawlerImage } from '@/lib/sanityImage';
 import { truncateDesc, pageTitle, titleText } from '@/lib/metadata';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { authorName } from '@/lib/authorName';
@@ -158,7 +158,7 @@ export default async function ArticlePage({ params }: Props) {
     headline: article.title,
     description: article.excerpt,
     url: `${SITE_URL}/${locale}/articles/${slug}`,
-    image: [article.seoOgImageUrl || article.coverImage || `${SITE_URL}/${locale}/opengraph-image`],
+    image: [crawlerImage(article.seoOgImageUrl || article.coverImage, 1200, 675) || `${SITE_URL}/${locale}/opengraph-image`],
     datePublished: article.publishedAt,
     dateModified: article.updatedAt || article.publishedAt,
     inLanguage: locale,

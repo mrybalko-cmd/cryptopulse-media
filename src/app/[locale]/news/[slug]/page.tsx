@@ -34,7 +34,7 @@ import { inlineBannerSlot } from '@/lib/inlineBannerSlot';
 import InfiniteMobileFeed from '@/components/ui/InfiniteMobileFeed';
 import CommentSection from '@/components/ui/CommentSection';
 
-import { sanityImageTransform, sanityImageSrcSet, sanityImageDimensions } from '@/lib/sanityImage';
+import { sanityImageTransform, sanityImageSrcSet, sanityImageDimensions, crawlerImage } from '@/lib/sanityImage';
 import { truncateDesc, pageTitle, titleText } from '@/lib/metadata';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import BoltIcon from '@/components/ui/BoltIcon';
@@ -157,7 +157,7 @@ export default async function NewsDetailPage({ params }: Props) {
     headline: news.title,
     description: news.excerpt,
     url: `${SITE_URL}/${locale}/news/${slug}`,
-    image: [news.seoOgImageUrl || news.coverImage || `${SITE_URL}/${locale}/opengraph-image`],
+    image: [crawlerImage(news.seoOgImageUrl || news.coverImage, 1200, 675) || `${SITE_URL}/${locale}/opengraph-image`],
     datePublished: news.publishedAt,
     dateModified: news.updatedAt || news.publishedAt,
     inLanguage: locale,

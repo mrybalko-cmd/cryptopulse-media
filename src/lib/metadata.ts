@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_NAME, SITE_URL, TITLE_SUFFIX } from '@/lib/site';
+import { crawlerImage } from '@/lib/sanityImage';
 const BASE = SITE_URL;
 
 export function buildOg(opts: {
@@ -18,7 +19,7 @@ export function buildOg(opts: {
     url: opts.url,
     title: opts.title,
     description: opts.description,
-    images: [{ url: opts.image || fallbackImage }],
+    images: [{ url: crawlerImage(opts.image) || fallbackImage }],
   };
 }
 
@@ -45,7 +46,7 @@ export function buildTwitter(opts: {
     card: 'summary_large_image' as const,
     title: opts.title,
     description: opts.description,
-    images: [opts.image || fallbackImage],
+    images: [crawlerImage(opts.image) || fallbackImage],
   };
 }
 

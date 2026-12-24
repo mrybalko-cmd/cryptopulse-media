@@ -4,6 +4,7 @@ import { createClient } from '@sanity/client';
 import { CONTACT_EMAIL } from '@/lib/organizationSchema';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { READ_TIMEOUT } from '@/lib/sanity';
+import { crawlerImage } from '@/lib/sanityImage';
 
 const BASE = SITE_URL;
 
@@ -68,7 +69,7 @@ export async function GET() {
       const pubDate = new Date(item.publishedAt).toUTCString();
       const description = esc(item.excerpt || item.title);
       const imageTag = item.coverImage
-        ? `\n      <enclosure url="${esc(item.coverImage)}" type="image/jpeg" length="0" />`
+        ? `\n      <enclosure url="${esc(crawlerImage(item.coverImage, 1200, 675)!)}" type="image/jpeg" length="0" />`
         : '';
 
       return `  <item>
